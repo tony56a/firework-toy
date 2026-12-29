@@ -216,12 +216,14 @@ export class HerdView {
       // YXZ throughout, so every pitch is about the animal's own across-axis rather than about world
       // x. With the default order an animal would rear and roll depending on which way it was facing.
       // The bob is on z, which in this order is applied first and is therefore a nose-down dip about
-      // the animal's own lateral axis, before the yaw swings it to face where it is going.
+      // the animal's own lateral axis, before the yaw swings it to face where it is going. It is
+      // negated because a positive rotation about z lifts +x, which is the animal's nose, not drops
+      // it.
       this.object.rotation.order = 'YXZ';
       this.object.position.set(pose.x, pose.y + draw.lift, pose.z);
       // Yaw negated for the same reason as the boat and the fish: the pose is measured in the XZ
       // plane with 0 along +x, and a rotation about +y turns +x toward -z.
-      this.object.rotation.set(0, -pose.yaw, pose.bob);
+      this.object.rotation.set(0, -pose.yaw, -pose.bob);
       this.object.updateMatrix();
       this.body.copy(this.object.matrix);
 
@@ -232,9 +234,11 @@ export class HerdView {
       const meshes = draw.fallback!;
       meshes.body.setMatrixAt(slot, this.body);
 
-      // Head: the shoulder offset and the graze pitch, both in the body's own frame.
+      // Head: the shoulder offset and the graze pitch, both in the body's own frame. The neck runs
+      // along +x, so pitching it down is a rotation about the lateral z axis — about x would merely
+      // roll the head around its own neck.
       this.object.position.set(spec.length * 0.34, spec.length * 0.16, 0);
-      this.object.rotation.set(pose.headDown ? grazeAngle(spec) : 0, 0, 0);
+      this.object.rotation.set(0, 0, pose.headDown ? grazeAngle(spec) : 0);
       this.object.updateMatrix();
       this.part.copy(this.object.matrix);
       this.matrix.multiplyMatrices(this.body, this.part);
@@ -247,7 +251,8 @@ export class HerdView {
         const across = leg % 2 === 0 ? HIP_OVER : -HIP_OVER;
         const fore = leg < 2 ? HIP_FORE : -HIP_FORE;
         this.object.position.set(spec.length * fore, -spec.length * HIP_DROP, spec.length * across);
-        this.object.rotation.set(swing, 0, 0);
+        // The leg hangs down -y, so swinging it fore-aft is a rotation about z, not x.
+        this.object.rotation.set(0, 0, swing);
         this.object.updateMatrix();
         this.part.copy(this.object.matrix);
         this.matrix.multiplyMatrices(this.body, this.part);

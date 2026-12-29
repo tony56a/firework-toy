@@ -54,12 +54,14 @@ export interface GrazerSpec {
    * animal's pose is a measured fact about one particular file and there is nothing to derive. Each
    * of these was read off its file by a feature that only exists at one end:
    *
-   * - elephant: the +x end reaches down to −2.36 against a −1.9 body floor, which is its trunk
-   *   hanging below the head, so the head is already at +x and nothing needs turning.
-   * - giraffe: the +x end tops out at 4.89 (head and ossicones) while the −x end bottoms at
-   *   −4.89 (feet), so likewise the head is already at +x.
+   * - elephant: its tusks are the two small meshes at world x ≈ −1.7 to −1.5, and the trunk
+   *   reaches out behind them to x ≈ −2.15, so the head is at −x; a half turn about y sends it to
+   *   +x. The raw accessor's x range runs the other way round, which is why measuring that instead
+   *   of the transformed geometry got this backwards once already.
+   * - giraffe: the neck rises toward +x to the head and ossicones at x ≈ 228, while the tail trails
+   *   back to x ≈ −117, so the head is already at +x.
    * - rhino: its ends are within 0.06 of each other in height, so height says nothing. Its horns are
-   *   the two small meshes at raw z ≈ −1.2 and −1.4, so the head is at −z; a quarter turn about y
+   *   the two small meshes at raw z ≈ −1.2 and −1.7, so the head is at −z; a quarter turn about y
    *   lays −z onto −x, and the half turn after it sends the head to +x.
    *
    * Worth knowing: reading these off a render is not good enough. All three were first written as
@@ -72,6 +74,8 @@ export interface GrazerSpec {
 
 const HALF_PI = Math.PI / 2;
 const NO_TURNS: ReadonlyArray<readonly [number, number, number]> = [[0, 0, 0]];
+/** Turn the elephant round: its head is at −x in the file, and a half turn about y sends it to +x. */
+const ELEPHANT_TURNS: ReadonlyArray<readonly [number, number, number]> = [[0, Math.PI, 0]];
 /** Lay raw −z onto −x, then turn the animal round so its head faces +x. */
 const RHINO_TURNS: ReadonlyArray<readonly [number, number, number]> = [[0, HALF_PI, 0], [0, Math.PI, 0]];
 
@@ -80,7 +84,7 @@ export const GRAZER_SPECS: Readonly<Record<GrazerKind, GrazerSpec>> = {
   // size from the animal that replaces it a moment later.
   elephant: {
     length: 7, height: 4.7, grazeDrop: 1.9, neck: 0.3, stride: 0.8,
-    model: ELEPHANT_MODEL_URL, lengthAxis: 'x', turns: NO_TURNS,
+    model: ELEPHANT_MODEL_URL, lengthAxis: 'x', turns: ELEPHANT_TURNS,
   },
   // Authored standing and 519 units tall, in centimetres. Its length is on x, not on the y it is
   // tallest in, which is the whole reason `lengthAxis` exists.

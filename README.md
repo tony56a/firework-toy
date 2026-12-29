@@ -54,15 +54,17 @@ every load.
 
 The turns are written out per animal rather than derived from an axis and a facing, because a
 downloaded animal's pose is a measured fact about one particular file and there is nothing left to
-derive. The elephant and the giraffe need none; the rhino needs a quarter turn and a half turn.
-A test applies each triple to a box and checks the head arrives at `+x` and up is still up — probed
-with a bare up vector, because a probe carrying any x in it cannot see a roll about x.
+derive. The giraffe needs none; the elephant needs a half turn about `y`; the rhino needs a quarter
+turn and a half turn. A test applies each triple to the measured head direction and checks it
+arrives at `+x` and up is still up — probed with a bare up vector, because a probe carrying any x in
+it cannot see a roll about x.
 
-Each was read off its file by a feature that only exists at one end: the elephant's trunk reaches
-below the body's floor at `+x`, the giraffe's head tops out at `+x` while its feet are at `-x`, and
-the rhino's horns are the two small meshes at raw `z ≈ -1.2` and `-1.4`, which lay onto `-x`.
+Each was read off its file by a feature that only exists at one end, measured after the scene-node
+transforms the loader applies: the elephant's tusks sit at `x ≈ -1.7` and its trunk reaches `x ≈
+-2.15`, the giraffe's neck rises to its head at `x ≈ 228` while its tail trails to `x ≈ -117`, and
+the rhino's horns are the two small meshes at raw `z ≈ -1.2` and `-1.7`, which lay onto `-x`.
 Reading an orientation off a picture does not work — all three were first set that way and two came
-out facing backwards. Measuring one does.
+out facing backwards. Measuring the transformed geometry does.
 
 The rhino is rigged, with 33 joints and a skin, and the export carries no animations. It is baked to
 a static mesh in its rest pose, and the joint attributes are dropped: a bone texture nothing binds is

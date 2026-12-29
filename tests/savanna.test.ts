@@ -289,8 +289,11 @@ test('every kind names a model, a scale axis and a set of turns, or it would be 
 
 test('the grazers stand up: their turns put the long axis along x and the head at +x', () => {
   // The turns are written by hand, so this is the only thing standing between a typo in one of them
-  // and an animal that is laid on its side or walking backwards. Applied to a box, each set of turns
-  // has to leave the longest side along x and the front at the +x end.
+  // and an animal that is laid on its side or walking backwards. Each source vector is where the
+  // head actually points in the fitted file, after its scene-node transforms: measuring an
+  // accessor's raw x range instead of the transformed geometry is what once put the elephant
+  // backwards. Applied to those measured directions, every set of turns has to leave the animal
+  // upright and facing +x.
   const run = (turns: ReadonlyArray<readonly [number, number, number]>, v: { x: number; y: number; z: number }) => {
     let p = v;
     for (const [rx, ry, rz] of turns) {
@@ -302,14 +305,17 @@ test('the grazers stand up: their turns put the long axis along x and the head a
     }
     return p;
   };
+  // Measured from the files: the elephant's tusks/trunk are at −x, the giraffe's neck and head
+  // rise at +x, and the rhino's horns are at raw −z.
+  const headAt: Readonly<Record<GrazerKind, { x: number; y: number; z: number }>> = {
+    elephant: { x: -1, y: 0, z: 0 },
+    giraffe: { x: 1, y: 0, z: 0 },
+    rhino: { x: 0, y: 0, z: -1 },
+  };
   for (const kind of GRAZER_KINDS) {
     const spec = GRAZER_SPECS[kind];
-    // A vector down the animal's own length, pointing from tail to head. The head sits at whichever
-    // end of that axis it sits at in the file, which differs per animal — that is the fact the turns
-    // exist to correct. After fitting, it has to arrive at +x whatever it started as.
-    const sign = spec.lengthAxis === 'z' ? -1 : 1;
-    const len = sign * 7.3;
-    const long = { x: spec.lengthAxis === 'x' ? len : 0, y: spec.lengthAxis === 'y' ? len : 0, z: spec.lengthAxis === 'z' ? len : 0 };
+    const dir = headAt[kind];
+    const long = { x: dir.x * 7.3, y: dir.y * 7.3, z: dir.z * 7.3 };
     const turned = run(spec.turns, long);
     assert.ok(Math.abs(turned.x - 7.3) < 1e-6, `${kind}: head ended on x at ${turned.x}, wanted +7.3`);
     assert.ok(Math.abs(turned.y) < 1e-6 && Math.abs(turned.z) < 1e-6, `${kind}: length spilled off x`);
