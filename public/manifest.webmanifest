@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Forest Field",
+  "short_name": "Forest Field",
+  "description": "A small three.js toybox of forests, fireworks, a rocket pad, a sea and a savanna.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#10161c",
+  "theme_color": "#10161c",
+  "categories": ["entertainment", "graphics"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

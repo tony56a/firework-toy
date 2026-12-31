@@ -35,6 +35,8 @@ control panel; each owns its own models and geometry.
 
 Controls that do not apply are hidden per scene rather than greyed out.
 
+The app is also installable as a PWA: `public/manifest.webmanifest` and its icons define the shell, and in a production build a service worker caches the page, bundles, icons and downloaded models so it opens offline. The worker is not registered during development, where it would interfere with Vite's hot reload.
+
 ### Downloaded models
 
 Four scenes draw from `.glb` files in `public/models/`, all CC-BY-4.0 and attributed beside the path
